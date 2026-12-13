@@ -28,7 +28,7 @@
   F.flashlightImg = new Image();
   F.flashlightImg.src = 'imgs/flashlight.png';
   F.menuBgImg = new Image();
-  F.menuBgImg.src = 'imgs/fpebgquality.png';
+  F.menuBgImg.src = 'imgs/fpe-bg-board.png';
   F.ENEMY_VARIANTS = [
     {
       name: 'Miss Circle',
