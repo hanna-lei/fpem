@@ -22,10 +22,16 @@
   };
 
   F.getMenuTitleBottomY = function () {
-    var W = state.canvas.width;
-    if (W < 560) return 120;
-    if (W < 800) return 145;
-    return 165;
+    var screenW = state.canvas.width;
+    var screenH = state.canvas.height;
+    var bgImgW = 2388;
+    var bgImgH = 1325;
+    var boardH = 670;
+    if (screenW/screenH > bgImgW/bgImgH) {
+      return boardH*(screenW/bgImgW);
+    } else {
+      return boardH*(screenH/bgImgH);
+    }
   };
 
   F.getButtonRects = function () {
