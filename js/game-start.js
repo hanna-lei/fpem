@@ -307,6 +307,49 @@
       return validSpots;
     }
 
+    function lockerSpotsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x &&
+        a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function addLockerFromSpots(spots) {
+      var availableCount = 0;
+      var si, li, candidate, overlaps;
+      for (si = 0; si < spots.length; si++) {
+        candidate = spots[si];
+        overlaps = false;
+        for (li = 0; li < state.lockers.length; li++) {
+          if (lockerSpotsOverlap(candidate, state.lockers[li])) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (!overlaps) availableCount++;
+      }
+      if (availableCount === 0) return false;
+
+      var chosenIndex = F.rngInt(availableCount);
+      var availableIndex = 0;
+      for (si = 0; si < spots.length; si++) {
+        candidate = spots[si];
+        overlaps = false;
+        for (li = 0; li < state.lockers.length; li++) {
+          if (lockerSpotsOverlap(candidate, state.lockers[li])) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (!overlaps) {
+          if (availableIndex === chosenIndex) {
+            state.lockers.push(candidate);
+            return true;
+          }
+          availableIndex++;
+        }
+      }
+      return false;
+    }
+
     var numLockers = state.lockersEnabled ? state.lockerCount : 0;
     var usedLockerCells = {};
 
@@ -318,8 +361,7 @@
       if (oreoDeadEndKeys[ck]) continue;
       if (usedLockerCells[ck]) continue;
       spots = getLockerSpotsForCell(lr, lc);
-      if (spots.length > 0) {
-        state.lockers.push(spots[F.rngInt(spots.length)]);
+      if (addLockerFromSpots(spots)) {
         usedLockerCells[ck] = true;
       }
     }
@@ -331,8 +373,7 @@
       if (!oreoDeadEndKeys[ck]) continue;
       if (usedLockerCells[ck]) continue;
       spots = getLockerSpotsForCell(lr, lc);
-      if (spots.length > 0) {
-        state.lockers.push(spots[F.rngInt(spots.length)]);
+      if (addLockerFromSpots(spots)) {
         usedLockerCells[ck] = true;
       }
     }
@@ -350,8 +391,9 @@
       for (var fi = 0; fi < fallbackCells.length; fi++) {
         if (state.lockers.length >= numLockers) break;
         var fb = fallbackCells[fi];
-        state.lockers.push(fb.spots[F.rngInt(fb.spots.length)]);
-        usedLockerCells[F.cellKey(fb.r, fb.c)] = true;
+        if (addLockerFromSpots(fb.spots)) {
+          usedLockerCells[F.cellKey(fb.r, fb.c)] = true;
+        }
       }
     }
 
